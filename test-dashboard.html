@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Local test • simulated HA</title><script src="./dist/venu-glass.js"></script><venu-home></venu-home><script>
+const home=document.querySelector('venu-home');
+home.setConfig({entities:[{entity:'sensor.solar_power',wave:true,history:true},'sensor.grid_voltage','light.bulb','fan.study','climate.bedroom','media_player.kitchen','cover.lounge']});
+const states={};for(let [id,state,unit] of [['sensor.solar_power','1080','W'],['sensor.grid_voltage','238','V'],['light.bulb','on'],['fan.study','off'],['climate.bedroom','cool'],['media_player.kitchen','playing'],['cover.lounge','open']])states[id]={state,attributes:{friendly_name:id.split('.')[1].replaceAll('_',' '),unit_of_measurement:unit}};
+home.hass={states,callApi:async(method)=>{if(method!=='GET')throw Error('Read only');return [Array.from({length:24},(_,i)=>({last_changed:new Date(Date.now()-(24-i)*3600000).toISOString(),state:String(Math.max(0,Math.sin(i*.24-1.2)))}))]}};
+</script>

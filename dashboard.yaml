@@ -1,0 +1,46 @@
+title: Venu Glass
+views:
+  - title: Energy
+    path: energy
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Solar and grid
+          - type: custom:venu-glass
+            entity: sensor.solar_power
+            icon: solar-panel
+            name: Solar production
+            active: Producing
+            idle: Idle
+            wave: true
+            history: true
+            grid_options: {columns: 12, rows: auto}
+          - type: custom:venu-glass
+            entity: sensor.grid_voltage
+            name: Grid voltage
+            icon: grid-voltage
+            active: Live
+            history: true
+            grid_options: {columns: 12, rows: auto}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Workstation
+          - type: custom:venu-glass
+            entity: sensor.workstation_watts
+            name: Workstation power
+            icon: smart-plug
+            active: "On"
+            idle: Idle
+            history: true
+            grid_options: {columns: 12, rows: auto}
+          - type: custom:venu-glass
+            entity: sensor.gpu_temperature
+            icon: temperature-sensor
+            name: GPU temperature
+            history: true
+            grid_options: {columns: 12, rows: auto}
+

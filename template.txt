@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Venu Glass • Home</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;font:15px "Segoe UI",system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 0 0,#382d51,transparent 44%),radial-gradient(ellipse at 95% 95%,#123150,transparent 51%),#0d0d15;background-attachment:fixed;min-height:100vh}
+nav{background:#100d20c9;display:flex;justify-content:center;gap:clamp(9px,3vw,40px);border-bottom:1px solid #ffffff14;padding:0 9px}
+button,input,select,a{background:#252537;color:white;font:inherit;cursor:pointer;border:1px solid #ffffff23;border-radius:14px;padding:9px;text-decoration:none;max-width:100%;min-width:0}
+nav button{padding:17px 0;background:none;border:none;border-radius:0;color:#bcbac8;font-weight:600;font-size:14px}
+nav button.active{box-shadow:inset 0 -2px white;color:#fff}main,footer{max-width:1250px;margin:auto;padding:26px 3%}
+h2{font-size:22px;display:flex;align-items:center;gap:14px;margin:0 0 48px;letter-spacing:-.6px}
+h2:after{content:"";height:1px;background:#ffffff2b;flex:1}
+.home{display:grid;grid-template-columns: .84fr 1.16fr;gap:4%}
+.grid{display:grid;gap:43px 14px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:25px}
+.favs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.full{grid-column:1/-1}
+.hello{background:linear-gradient(#ffffff0d,#ffffff03);border:1px solid #ffffff1c;box-shadow:inset 0 1px #ffffff25;border-radius:22px;padding:17px;margin:0 0 21px;line-height:1.7}
+.hello b{font-size:20px}.hello span{float:right;font-size:11px;letter-spacing:1px;color:#a2ebdb}
+footer,.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:#c7c8d8;font-size:13px}footer{padding-top:4px}footer span{margin-right:auto}
+.gallery{grid-template-columns:repeat(auto-fit,minmax(min(44%,198px),1fr));margin-top:55px}
+section div.actions{display:flex;gap:6px;margin:8px 0;font-size:13px}section select{flex:1}
+section>span{font-size:12px;color:#bcbfd2;overflow-wrap:anywhere}
+.tools{margin-bottom:18px}.tools input{flex:1}
+@media(max-width:840px){.home{display:block}.favs{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{font-size:12px}nav{justify-content:space-evenly}main{padding-top:18px}.home aside{display:contents}.home{display:flex;flex-direction:column}.home .right{order:-1}.hello{display:none}}
+nav{flex-wrap:wrap;gap:0 22px}nav button{padding:14px 0}.rows .grid{grid-template-columns:1fr;gap:12px}.rows h2{margin-bottom:20px}
+[data-device],[data-act]{cursor:pointer;touch-action:pan-y}[data-device] *{user-select:none}
+[data-device]:focus-visible,[data-act]:focus-visible{outline:2px solid #8edaff;border-radius:20px}
+.tools{margin:12px 0 22px}.tools button{padding:7px 12px;border-radius:22px}
+.stage{max-width:680px;margin:110px auto 36px}.stage article{height:285px;font-size:24px}.stage article>svg:first-child{width:240px;top:-90px}.stage article small{font-size:18px}
+@media(max-width:840px){nav{gap:0 13px;justify-content:center}nav button{padding:10px 0}.home .right{order:0}.hello{display:block;order:-1}.home aside h2,.home aside .grid{order:2}.home{gap:0}.grid{gap:43px 11px}article em{font-size:17px}article .pills span{padding:4px 6px}article:has(.sea) .pills{max-width:52%}}
+</style><nav></nav><main></main><footer><span>VENU GLASS 1.0 · Simulator · Tap or drag lights · No live controls</span><select id="mode" aria-label="Finish"><option value="lift">Floating glass</option><option value="inset">Glow rows</option><option value="flat">Matte</option></select><button id="pause">Pause motion</button></footer>
+<script>/*KIT*/</script><script>
+const {catalog,css,tile,slug}=VenuGlassKit,main=document.querySelector('main'),$=id=>document.getElementById(id);
+document.head.appendChild(document.createElement('style')).textContent=css;
+let category='All',tab='Home',still=false,page=0,q='',chosen={},wave=true;
+const line=Array.from({length:80},(_,i)=>[i/79,Math.max(0,Math.sin(i/79*5-1.2))*(72+12*Math.sin(i*.85)+7*Math.cos(i*.53))]);
+const card=(i,s,name,value,level,tags,flow=false,points=null)=>tile(i,s,$('mode').value,name,value,still,{level,tags,wave:flow,history:!!points,points});
+const grid=(x,cls='')=>'<div class="grid '+cls+'">'+x+'</div>',head=s=>'<h2>'+s+'</h2>',wide=x=>'<div class="full">'+x+'</div>';
+const devices=[
+[3,'Coffee Machine',0,100,'Ready'],[19,'Kitchen Island',0,90,'Both'],[77,'Study Fan',2,60,'Fan light'],[26,'Kitchen Lights',0,70],[78,'Ceiling Fan',1,100,'High'],[30,'Living Room Lights',1,60],[37,'Floor Lamp',1,50],[33,'Desk Lamp',2,80],[36,'Dining Lights',0,70],[46,'Bedside Lamp',3,0],[1,'Living Room AC',1,100,'Cooling'],[1,'Bedroom AC',3,0,'Cooling'],[268,'Living Room Blinds',1,100,'Open'],[301,'Bedroom Blinds',3,0,'Open'],[4,'Living Room Speaker',1,0,'Playing'],[242,'Kitchen Speaker',0,0,'Playing'],[158,'Front Door',1,0,'Unlocked'],[8,'Television',1,0]
+].map(([i,name,room,n,s='On'],id)=>({i,name,room,n,s,id,temp:id===11?21:22,track:1}));
+let roomNames=['Kitchen & Dining','Living Room','Study','Bedroom'],cups=1286,room=null,focus=0;
+const button=(label,act)=>'<button data-act="'+act+'">'+label+'</button>',buttons=x=>'<div class="tools">'+x+'</div>';
+function paint(d){
+let {i,name,n,s,id,temp,track}=d,ac=i===1,media=id===14||id===15,shade=id===12||id===13,dimmable=id>0&&id<10;
+let state=n?s:shade?'Closed':id===16?'Locked':'Off';
+let value=ac?state+' · '+temp+'°C':media&&n?'Playing · Track '+track:state;
+let badges=!id&&n?['On','94°',cups+' cups']:ac?[n?s:'Off',temp+'°C']:null;
+let body=card(i,state,name,value,dimmable&&n?n+'%':null,badges,id===0&&n>0);
+let controls=ac&&tab!=='Home'?buttons(button('−','less'+id)+button('+','more'+id)+button('Cool','cool'+id)+button('Heat','heat'+id)):media?buttons(button('Previous','back'+id)+button(n?'Pause':'Play','tap'+id)+button('Next','skip'+id)):dimmable&&room!==null?'<input aria-label="'+name+' brightness" type="range" min="0" max="100" value="'+n+'" data-slider="'+id+'">':'';
+return '<div class="'+(!id||ac||media?'full':'')+'"><div role="button" tabindex="0" aria-label="'+name+' '+state+'" data-device="'+id+'" style="--intensity:'+(n/100*.8+.2)+'">'+body+'</div>'+controls+'</div>'
+}
+function render(){
+document.body.classList.toggle('rows',$('mode').value==='inset');
+document.querySelector('nav').replaceChildren();
+for(let t of ['Home','Rooms','Climate','On Now','Energy','Shades','Media','Scenes','Showroom','Icons']){let b=document.createElement('button');b.textContent=t;b.className=t===tab?'active':'';b.onclick=()=>{tab=t;room=null;render()};document.querySelector('nav').append(b)}
+let active=devices.filter(d=>d.n&&d.id!==16);
+const rooms=head('Rooms')+grid(roomNames.map((name,k)=>{let count=active.filter(d=>d.room===k).length;return '<div role="button" tabindex="0" data-act="room'+k+'">'+card([121,275,33,292][k],count?'On':'Off',name,count?count+' on':'All off',[null,'23°',null,'21°'][k])+'</div>'}).join(''));
+const climate=head('Climate')+grid(devices.slice(10,12).map(paint).join(''));
+const fav=head('Favorites')+grid(devices.slice(0,10).map(paint).join(''),'favs');
+const hello='<div class="hello"><span>DEMO</span><b>Good '+(new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening')+'</b><br>'+active.length+' on in the home</div>';
+const energy=head('Energy')+grid(wide(card(15,'Producing','Solar power','2,480 W',null,['Generating'],true))+card(191,'Producing','Inverter','2,380 W',null,null,false,line)+card(307,'Live','Grid voltage','248 V',null,null,false,line.map(([x,y])=>[x,246+Math.sin(x*25)*3+y/30]))+card(153,'Home','House load','1,240 W',null,null,false,line.map(([x,y])=>[x,y+21*Math.cos(x*42)]))+card(63,'On','Workstation','142 W',null,null,false,line.map(([x,y])=>[x,100+y+20*Math.sin(30*x)]))+card(188,'Charging','Battery','Charging','78%')+card(15,'Idle','West array','Idle · 0 W'));
+if(tab==='Icons'){gallery();return}
+const all=buttons(button('Turn off simulated devices','all0'));
+const views={Home:'<div class="home"><aside>'+hello+rooms+climate+'</aside><div class="right">'+fav+'</div></div>',Rooms:room===null?rooms:buttons(button('All rooms','return0'))+head(roomNames[room])+grid(devices.filter(d=>d.room===room).map(paint).join('')),Climate:climate,'On Now':head('On now')+(active.length?grid(active.map(paint).join(''))+all:'All quiet'),Energy:energy,Shades:head('Shades')+grid(devices.slice(12,14).map(paint).join(''))+buttons(button('Open all','open0')+button('Close all','close0')),Media:head('Media')+grid(devices.slice(14,16).map(paint).join('')+paint(devices[17])),Scenes:head('Scenes')+buttons(button('Morning','morning0')+button('Movie','movie0')+button('Good night','all0'))+grid(active.map(paint).join('')),Showroom:head('Showroom')+'<div class="stage">'+paint(devices[focus])+'</div>'+buttons(button('Previous','previous0')+button('Next','next0'))};
+main.innerHTML=views[tab];
+}
+let timer;
+function change(key){
+const [,a,z]=key.match(/^([a-z]+)(\d+)$/),id=Number(z),d=devices[id];
+if(a==='tap'){
+if(id===0){clearTimeout(timer);if(d.n&&d.s==='Brewing'){d.n=0;d.s='Ready'}else if(d.n){d.s='Brewing';cups++;timer=setTimeout(()=>{d.s='Ready';render()},4200)}else{d.n=100;d.s='Ready'}}
+else{if(d.n)d.prev=d.n;d.n=d.n?0:d.prev||100}
+}
+if(a==='room'){room=id;tab='Rooms'}if(a==='return')room=null;
+if(a==='cool'||a==='heat'){d.n=100;d.s=a==='cool'?'Cooling':'Heating'}
+if(a==='less'||a==='more')d.temp=Math.max(16,Math.min(30,d.temp+(a==='less'?-1:1)));
+if(a==='skip'||a==='back'){d.track=1+(d.track+(a==='skip'?0:8))%10;d.n=100}
+if(a==='next'||a==='previous')focus=(focus+devices.length+(a==='next'?1:-1))%devices.length;
+if(a==='open'||a==='close')devices.slice(12,14).forEach(x=>x.n=a==='open'?100:0);
+if(['morning','movie','all'].includes(a)){clearTimeout(timer);devices[0].s='Ready';devices.forEach(x=>x.n=0);if(a==='morning')[0,1,3,12,13].forEach(j=>devices[j].n=90);if(a==='movie'){devices[17].n=100;devices[6].n=22}}
+render()
+}
+let drag=null,ignore=false;
+main.onpointerdown=e=>{ignore=false;let el=e.target.closest('[data-device]');if(!el)return;let id=+el.dataset.device;if(id>0&&id<10){drag={el,id,x:e.clientX};el.setPointerCapture(e.pointerId)}};
+main.onpointermove=e=>{if(!drag||Math.abs(e.clientX-drag.x)<5&&!ignore)return;ignore=true;let {el,id}=drag,rect=el.getBoundingClientRect(),n=Math.min(100,Math.max(0,Math.round((e.clientX-rect.left)/rect.width*100)));devices[id].n=n;el.style.setProperty('--intensity',n/100);let label=el.querySelector('em');if(label)label.textContent=n+'%'};
+main.onpointerup=()=>{if(drag&&ignore)render();drag=null};main.onpointercancel=()=>{drag=null;render()};
+main.onclick=e=>{if(ignore){ignore=false;return}let el=e.target.closest('[data-act],[data-device]');if(el)change(el.dataset.act||'tap'+el.dataset.device)};
+main.onchange=e=>{if(e.target.dataset.slider){devices[+e.target.dataset.slider].n=Number(e.target.value);render()}};
+main.onkeydown=e=>{if(e.target.getAttribute('role')!=='button')return;if(['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}else if(['ArrowRight','ArrowLeft'].includes(e.key)){let i=+e.target.dataset.device;if(i>0&&i<10){devices[i].n=Math.max(0,Math.min(100,devices[i].n+(e.key==='ArrowLeft'?-5:5)));render();main.querySelector('[data-device="'+i+'"]')?.focus()}}};
+function gallery(){
+main.innerHTML='<div class="tools"><input id="search" placeholder="Search 308 devices" aria-label="Search"><select id="category" aria-label="Category"></select><button id="wave"></button><button id="prev">Previous</button><button id="next">Next</button><span id="count"></span></div><div class="gallery grid"></div>';
+const group=i=>i===307||[9,15].includes(i)||i>=181&&i<=198?'Energy':i===19||i>=24&&i<=71?'Lighting':[1,11].includes(i)||i>=72&&i<=97?'Climate':[3,12,20].includes(i)||i>=98&&i<=138?'Kitchen':[0,7,139,140].includes(i)?'Laundry':[6,141,142,143].includes(i)?'Cleaning':[5,13,16].includes(i)||i>=144&&i<=169?'Security':i===14||i>=170&&i<=180?'Sensors':i>=199&&i<=225||[10,23].includes(i)?'Outdoor':i>=226&&i<=252||[4,8,18].includes(i)?'Media':i>=253&&i<=265?'Network':'Other';
+for(let v of ['All',...new Set(catalog.map((_,i)=>group(i)))])$('category').add(new Option(v,v,false,v===category));$('category').onchange=e=>{category=e.target.value;page=0;show()};
+$('search').value=q;$('search').oninput=e=>{q=e.target.value;page=0;show()};$('wave').onclick=()=>{wave=!wave;show()};$('prev').onclick=()=>{page--;show()};$('next').onclick=()=>{page++;show()};
+function show(){
+$('wave').textContent=wave?'Waves on':'Waves off';let ids=catalog.map((_,i)=>i).filter(i=>(category==='All'||group(i)===category)&&catalog[i][0].toLowerCase().includes(q.toLowerCase()));
+$('prev').disabled=page===0;$('next').disabled=(page+1)*16>=ids.length;
+$('count').textContent=ids.length+' devices · Page '+(page+1)+' / '+Math.max(1,Math.ceil(ids.length/16));
+const box=document.querySelector('.gallery');box.replaceChildren();
+for(const i of ids.slice(page*16,page*16+16)){
+const [name,states,type]=catalog[i],el=document.createElement('section');box.append(el);
+function draw(){let s=chosen[i]||states[0];el.innerHTML=card(i,s,name,s,null,null,wave)+'<div class="actions"><select aria-label="Device state"></select><a>SVG ↓</a></div><span></span>';
+let sel=el.querySelector('select');states.forEach(t=>sel.add(new Option(t,t,false,t===s)));sel.onchange=()=>{chosen[i]=sel.value;draw()};
+let a=el.querySelector('a');a.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(el.querySelector('svg').outerHTML);a.download=slug(name)+'-'+slug(s)+'.svg';el.querySelector('span').textContent=slug(name)}
+draw()}}
+show()}
+$('mode').onchange=render;$('pause').onclick=()=>{still=!still;$('pause').textContent=still?'Play motion':'Pause motion';render()};render()
+</script></html>
