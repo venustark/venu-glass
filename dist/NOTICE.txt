@@ -1,0 +1,1 @@
+Venu Glass · MIT license. Install venu-glass.js as a JavaScript module.
